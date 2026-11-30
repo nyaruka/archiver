@@ -1,3 +1,6 @@
+## v26.3.11 (2026-11-30)
+ * Use deleted_on to find active workspaces
+
 ## v26.3.10 (2026-11-20)
  * Discard database connections that hit read-only errors
 
