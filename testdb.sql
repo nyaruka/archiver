@@ -30,7 +30,8 @@ CREATE TABLE orgs_org (
     is_anon boolean NOT NULL,
     is_active boolean NOT NULL,
     status character varying(1) NOT NULL DEFAULT 'A',
-    created_on timestamp with time zone NOT NULL
+    created_on timestamp with time zone NOT NULL,
+    deleted_on timestamp with time zone NULL
 );
 
 CREATE TABLE users_user (
@@ -232,11 +233,11 @@ CREATE TABLE archives_archive (
     rollup_id bigint NULL REFERENCES archives_archive(id)
 );
 
-INSERT INTO orgs_org(id, name, is_active, is_anon, created_on) VALUES
-(1, 'Org 1', TRUE, FALSE, '2017-11-10 21:11:59.890662+00'),
-(2, 'Org 2', TRUE, FALSE, '2017-08-10 21:11:59.890662+00'),
-(3, 'Org 3', TRUE, TRUE, '2017-08-10 21:11:59.890662+00'),
-(4, 'Org 4', FALSE, TRUE, '2017-08-10 21:11:59.890662+00');
+INSERT INTO orgs_org(id, name, is_active, is_anon, created_on, deleted_on) VALUES
+(1, 'Org 1', TRUE, FALSE, '2017-11-10 21:11:59.890662+00', NULL),
+(2, 'Org 2', TRUE, FALSE, '2017-08-10 21:11:59.890662+00', NULL),
+(3, 'Org 3', TRUE, TRUE, '2017-08-10 21:11:59.890662+00', NULL),
+(4, 'Org 4', TRUE, TRUE, '2017-08-10 21:11:59.890662+00', '2017-09-10 21:11:59.890662+00');
 
 INSERT INTO channels_channel(id, uuid, org_id, name) VALUES
 (1, '8c1223c3-bd43-466b-81f1-e7266a9f4465', 1, 'Channel 1'),

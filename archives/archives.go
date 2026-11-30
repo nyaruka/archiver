@@ -106,7 +106,7 @@ func (a *Archive) endDate() time.Time {
 const sqlLookupActiveOrgs = `
   SELECT id, name, created_on, is_anon
     FROM orgs_org
-   WHERE is_active
+   WHERE deleted_on IS NULL
 ORDER BY id`
 
 // GetActiveOrgs returns the active organizations sorted by id
