@@ -237,7 +237,7 @@ INSERT INTO orgs_org(id, name, is_active, is_anon, created_on, deleted_on) VALUE
 (1, 'Org 1', TRUE, FALSE, '2017-11-10 21:11:59.890662+00', NULL),
 (2, 'Org 2', TRUE, FALSE, '2017-08-10 21:11:59.890662+00', NULL),
 (3, 'Org 3', TRUE, TRUE, '2017-08-10 21:11:59.890662+00', NULL),
-(4, 'Org 4', FALSE, TRUE, '2017-08-10 21:11:59.890662+00', '2017-09-10 21:11:59.890662+00');
+(4, 'Org 4', TRUE, TRUE, '2017-08-10 21:11:59.890662+00', '2017-09-10 21:11:59.890662+00');
 
 INSERT INTO channels_channel(id, uuid, org_id, name) VALUES
 (1, '8c1223c3-bd43-466b-81f1-e7266a9f4465', 1, 'Channel 1'),
