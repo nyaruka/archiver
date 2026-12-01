@@ -1,3 +1,7 @@
+## v26.3.12 (2026-12-01)
+ * Archive a wired message's status as derived from its segments
+ * Remove is_active from the test workspaces table
+
 ## v26.3.11 (2026-11-30)
  * Use deleted_on to find active workspaces
 
