@@ -304,6 +304,45 @@ INSERT INTO msgs_msg(id, uuid, org_id, text, created_on, modified_on, direction,
 	assert.Equal(t, []string{"archived", "archived", "visible"}, visibilities)
 }
 
+func TestMsgArchiveStatus(t *testing.T) {
+	ctx, rt := setup(t)
+
+	_, err := rt.DB.ExecContext(ctx, `
+INSERT INTO msgs_msg(id, uuid, org_id, text, created_on, modified_on, direction, status, visibility, folder, msg_type, contact_id, msg_count, error_count) VALUES
+(101, '019aa2be-0000-7000-8000-000000000101', 2, 'wired, no segments', '2017-08-14 10:00:00+00', '2017-08-14 10:00:00+00', 'O', 'W', 'V', 'S', 'T', 6, 1, 0),
+(102, '019aa2be-0000-7000-8000-000000000102', 2, 'wired, part failed', '2017-08-14 11:00:00+00', '2017-08-14 11:00:00+00', 'O', 'W', 'V', 'S', 'T', 6, 1, 0),
+(103, '019aa2be-0000-7000-8000-000000000103', 2, 'wired, parts read', '2017-08-14 12:00:00+00', '2017-08-14 12:00:00+00', 'O', 'W', 'V', 'S', 'T', 6, 1, 0),
+(104, '019aa2be-0000-7000-8000-000000000104', 2, 'errored, segments of an earlier attempt', '2017-08-14 13:00:00+00', '2017-08-14 13:00:00+00', 'O', 'E', 'V', 'O', 'T', 6, 1, 1),
+(105, '019aa2be-0000-7000-8000-000000000105', 2, 'delivered before segments', '2017-08-14 14:00:00+00', '2017-08-14 14:00:00+00', 'O', 'D', 'V', 'S', 'T', 6, 1, 0);
+
+INSERT INTO msgs_msgsegment(channel_id, external_identifier, msg_id, status) VALUES
+(2, '102a', 102, 'D'),
+(2, '102b', 102, 'F'),
+(2, '103a', 103, 'R'),
+(2, '103b', 103, 'R'),
+(2, '104a', 104, 'D');`)
+	require.NoError(t, err)
+
+	orgs, err := GetActiveOrgs(ctx, rt)
+	require.NoError(t, err)
+
+	archive := &Archive{Org: orgs[1], OrgID: orgs[1].ID, ArchiveType: MessageType, Period: DayPeriod, StartDate: time.Date(2017, 8, 14, 0, 0, 0, 0, time.UTC)}
+
+	var buf bytes.Buffer
+	writer := bufio.NewWriter(&buf)
+	_, err = writeMessageRecords(ctx, rt.DB, archive, writer)
+	require.NoError(t, err)
+	require.NoError(t, writer.Flush())
+
+	statuses := []string{}
+	for line := range bytes.SplitSeq(bytes.TrimSpace(buf.Bytes()), []byte("\n")) {
+		record := map[string]any{}
+		require.NoError(t, json.Unmarshal(line, &record))
+		statuses = append(statuses, record["status"].(string))
+	}
+	assert.Equal(t, []string{"wired", "failed", "read", "errored", "delivered"}, statuses)
+}
+
 func assertArchiveFile(t *testing.T, archive *Archive, truthName string) {
 	testFile, err := os.Open(archive.ArchiveFile)
 	assert.NoError(t, err)
@@ -546,6 +585,9 @@ func TestArchiveOrgMessages(t *testing.T) {
 
 	// one broadcast still exists because it has a schedule, the other because it still has msgs, the last because it is new
 	assertCount(t, rt.DB, 3, `SELECT count(*) from msgs_broadcast WHERE org_id = $1`, 2)
+
+	// the segments of deleted messages go with them
+	assertCount(t, rt.DB, 0, `SELECT count(*) from msgs_msgsegment`)
 }
 
 const getRunCount = `
