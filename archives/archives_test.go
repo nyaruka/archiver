@@ -546,6 +546,9 @@ func TestArchiveOrgMessages(t *testing.T) {
 
 	// one broadcast still exists because it has a schedule, the other because it still has msgs, the last because it is new
 	assertCount(t, rt.DB, 3, `SELECT count(*) from msgs_broadcast WHERE org_id = $1`, 2)
+
+	// the segments of deleted messages go with them
+	assertCount(t, rt.DB, 0, `SELECT count(*) from msgs_msgsegment`)
 }
 
 const getRunCount = `

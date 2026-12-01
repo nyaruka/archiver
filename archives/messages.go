@@ -36,17 +36,17 @@ SELECT rec.visibility, row_to_json(rec) FROM (
 			WHEN mm.msg_type = 'V' THEN 'voice'
 			ELSE NULL 
 		END AS "type",
-		CASE 
-			WHEN mm.status = 'I' THEN 'initializing'
-			WHEN mm.status = 'P' THEN 'queued'
-			WHEN mm.status = 'Q' THEN 'queued'
-			WHEN mm.status = 'W' THEN 'wired'
-			WHEN mm.status = 'D' THEN 'delivered'
-			WHEN mm.status = 'H' THEN 'handled'
-			WHEN mm.status = 'E' THEN 'errored'
-			WHEN mm.status = 'F' THEN 'failed'
-			WHEN mm.status = 'S' THEN 'sent'
-			WHEN mm.status = 'R' THEN 'read'
+		CASE COALESCE(segments.status, mm.status)
+			WHEN 'I' THEN 'initializing'
+			WHEN 'P' THEN 'queued'
+			WHEN 'Q' THEN 'queued'
+			WHEN 'W' THEN 'wired'
+			WHEN 'D' THEN 'delivered'
+			WHEN 'H' THEN 'handled'
+			WHEN 'E' THEN 'errored'
+			WHEN 'F' THEN 'failed'
+			WHEN 'S' THEN 'sent'
+			WHEN 'R' THEN 'read'
 			ELSE NULL 
 		END AS status,
 		-- archived state comes from folder, but deletion stays keyed on visibility, which is set on
@@ -65,6 +65,15 @@ SELECT rec.visibility, row_to_json(rec) FROM (
 		LEFT JOIN LATERAL (SELECT uuid, name FROM channels_channel ch WHERE ch.id = mm.channel_id) AS channel ON True
 		LEFT JOIN LATERAL (SELECT uuid, name FROM flows_flow f WHERE f.id = mm.flow_id) AS flow ON True
 		LEFT JOIN LATERAL (SELECT coalesce(jsonb_agg(label_row), '[]'::jsonb) AS data FROM (SELECT uuid, name FROM msgs_label ml INNER JOIN msgs_msg_labels mml ON ml.id = mml.label_id AND mml.msg_id = mm.id) AS label_row) AS labels_agg ON True
+		-- a wired message's provider reports on its parts are recorded on its segments, and it takes their status: failed
+		-- if any part failed, otherwise that of its least advanced part
+		LEFT JOIN LATERAL (
+			SELECT CASE
+				WHEN bool_or(sg.status = 'F') THEN 'F'
+				ELSE (ARRAY['W', 'S', 'D', 'R'])[min(array_position(ARRAY['W', 'S', 'D', 'R']::varchar[], sg.status))]
+				END AS status
+			FROM msgs_msgsegment sg WHERE mm.status = 'W' AND sg.msg_id = mm.id
+		) AS segments ON True
 
 	WHERE mm.org_id = $1 AND mm.created_on >= $2 AND mm.created_on < $3
 ORDER BY created_on ASC, id ASC) rec;`

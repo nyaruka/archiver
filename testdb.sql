@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS msgs_broadcast_groups CASCADE;
 DROP TABLE IF EXISTS msgs_broadcastmsgcount CASCADE;
 DROP TABLE IF EXISTS msgs_broadcast CASCADE;
 DROP TABLE IF EXISTS msgs_msg_labels CASCADE;
+DROP TABLE IF EXISTS msgs_msgsegment CASCADE;
 DROP TABLE IF EXISTS msgs_label CASCADE;
 DROP TABLE IF EXISTS msgs_msg CASCADE;
 DROP TABLE IF EXISTS contacts_contacturn CASCADE;
@@ -151,6 +152,15 @@ CREATE TABLE msgs_msg (
     failed_reason character varying(1),
     external_identifier character varying(255),
     log_uuids uuid[]
+);
+
+CREATE TABLE msgs_msgsegment (
+    channel_id integer NOT NULL,
+    external_identifier character varying(255) NOT NULL,
+    msg_id bigint NOT NULL REFERENCES msgs_msg(id) ON DELETE CASCADE,
+    status character varying(1) NOT NULL,
+    log_uuids uuid[],
+    PRIMARY KEY (channel_id, external_identifier)
 );
 
 CREATE TABLE msgs_label (
@@ -304,7 +314,13 @@ INSERT INTO msgs_msg(id, uuid, org_id, broadcast_id, text, created_on, sent_on, 
 (5, '019aa2bd-4f1f-7397-8cdd-0fb608459855', 3, NULL, 'message 5', '2017-08-11 21:11:59.890662+02:00', '2017-08-11 21:11:59.890662+02:00', '2017-08-11 21:11:59.890662+02:00', 'I', 'H', 'V', 'W', 'T', NULL, 3, 7, 8, NULL, NULL, 1, 0, '2017-08-11 21:11:59.890662+02:00'),
 (6, '019aa2bd-9c1c-747d-a1d6-1a2a0994b646', 2, 2, 'message 6', '2017-10-08 21:11:59.890662+00', '2017-10-08 21:11:59.890662+00', '2017-10-08 21:11:59.890662+00', 'I', 'H', 'V', 'W', 'T', NULL, 2, 6, 7, NULL, NULL, 1, 0, '2017-10-08 21:11:59.890662+00'),
 (7, '019aa2be-0b49-70e7-bf7a-a3bdb43f48e7', 2, NULL, 'message 7', '2018-01-02 21:11:59.890662+00', '2018-01-02 21:11:59.890662+00', '2018-01-02 21:11:59.890662+00', 'I', 'H', 'X', 'D', 'T', NULL, 2, 6, 7, 2, NULL, 1, 0, '2018-01-02 21:11:59.890662+00'),
-(9, '019aa2be-5106-71a2-82cd-be475fc97729', 2, NULL, 'message 9', '2017-08-12 21:11:59.890662+00', '2017-08-12 21:11:59.890662+00', '2017-08-12 21:11:59.890662+00', 'O', 'S', 'V', 'S', 'T', NULL, NULL, 6, NULL, 3, NULL, 1, 0, '2017-08-12 21:11:59.890662+00');
+(9, '019aa2be-5106-71a2-82cd-be475fc97729', 2, NULL, 'message 9', '2017-08-12 21:11:59.890662+00', '2017-08-12 21:11:59.890662+00', '2017-08-12 21:11:59.890662+00', 'O', 'W', 'V', 'S', 'T', NULL, NULL, 6, NULL, 3, NULL, 1, 0, '2017-08-12 21:11:59.890662+00');
+
+-- message 9 is wired, and takes the status of its least advanced part, whereas message 3 isn't so keeps its own
+INSERT INTO msgs_msgsegment(channel_id, external_identifier, msg_id, status) VALUES
+(2, '9a', 9, 'S'),
+(2, '9b', 9, 'D'),
+(2, '3a', 3, 'D');
 
 INSERT INTO msgs_label(id, uuid, org_id, name) VALUES
 (1, '1d9e3188-b74b-4ae0-a166-0de31aedb34a', 2, 'Label 1'),
