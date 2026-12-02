@@ -86,7 +86,7 @@ SELECT rec.visibility, row_to_json(rec) FROM (
 					WHEN 'F' THEN 'failed'
 					ELSE NULL
 				END
-			) ORDER BY sg.external_identifier COLLATE "C"), '[]'::jsonb) AS data
+			) ORDER BY sg.external_identifier COLLATE "C", sg.channel_id), '[]'::jsonb) AS data
 			FROM msgs_msgsegment sg WHERE mm.direction = 'O' AND sg.msg_id = mm.id
 		) AS segments_agg ON True
 

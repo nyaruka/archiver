@@ -335,12 +335,24 @@ INSERT INTO msgs_msgsegment(channel_id, external_identifier, msg_id, status) VAL
 	require.NoError(t, writer.Flush())
 
 	statuses := []string{}
+	segments := []string{}
 	for line := range bytes.SplitSeq(bytes.TrimSpace(buf.Bytes()), []byte("\n")) {
 		record := map[string]any{}
 		require.NoError(t, json.Unmarshal(line, &record))
 		statuses = append(statuses, record["status"].(string))
+
+		segs, err := json.Marshal(record["segments"])
+		require.NoError(t, err)
+		segments = append(segments, string(segs))
 	}
 	assert.Equal(t, []string{"wired", "failed", "read", "errored", "delivered"}, statuses)
+	assert.Equal(t, []string{
+		`[]`,
+		`[{"external_id":"102a","status":"delivered"},{"external_id":"102b","status":"failed"}]`,
+		`[{"external_id":"103a","status":"read"},{"external_id":"103b","status":"read"}]`,
+		`[{"external_id":"104a","status":"delivered"}]`, // left over from an earlier attempt, until a resend clears them
+		`[]`,
+	}, segments)
 }
 
 func assertArchiveFile(t *testing.T, archive *Archive, truthName string) {
