@@ -49,6 +49,7 @@ SELECT rec.visibility, row_to_json(rec) FROM (
 			WHEN 'R' THEN 'read'
 			ELSE NULL 
 		END AS status,
+		segments_agg.data AS segments,
 		-- archived state comes from folder, but deletion stays keyed on visibility, which is set on
 		-- rows predating the folder column and so is authoritative for messages old enough to archive
 		CASE WHEN mm.visibility IN ('D', 'X') THEN 'deleted' WHEN mm.folder = 'A' THEN 'archived' ELSE 'visible' END AS visibility,
@@ -74,6 +75,20 @@ SELECT rec.visibility, row_to_json(rec) FROM (
 				END AS status
 			FROM msgs_msgsegment sg WHERE mm.status = 'W' AND sg.msg_id = mm.id
 		) AS segments ON True
+		LEFT JOIN LATERAL (
+			SELECT coalesce(jsonb_agg(jsonb_build_object(
+				'external_id', sg.external_identifier,
+				'status', CASE sg.status
+					WHEN 'W' THEN 'wired'
+					WHEN 'S' THEN 'sent'
+					WHEN 'D' THEN 'delivered'
+					WHEN 'R' THEN 'read'
+					WHEN 'F' THEN 'failed'
+					ELSE NULL
+				END
+			) ORDER BY sg.external_identifier COLLATE "C"), '[]'::jsonb) AS data
+			FROM msgs_msgsegment sg WHERE mm.direction = 'O' AND sg.msg_id = mm.id
+		) AS segments_agg ON True
 
 	WHERE mm.org_id = $1 AND mm.created_on >= $2 AND mm.created_on < $3
 ORDER BY created_on ASC, id ASC) rec;`
