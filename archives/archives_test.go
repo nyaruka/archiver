@@ -240,9 +240,9 @@ func TestCreateMsgArchive(t *testing.T) {
 
 	// should have two records, second will have attachments
 	assert.Equal(t, 3, task.RecordCount)
-	assert.Equal(t, int64(624), task.Size)
+	assert.Equal(t, int64(671), task.Size)
 	assert.Equal(t, time.Date(2017, 8, 12, 0, 0, 0, 0, time.UTC), task.StartDate)
-	assert.Equal(t, "ef9089cec9d26fbd3edbff1b5f89e881", string(task.Hash))
+	assert.Equal(t, "6a6d0b9739a784d93477447240cf6782", string(task.Hash))
 	assertArchiveFile(t, task, "messages1.jsonl")
 
 	DeleteArchiveTempFile(task)
@@ -260,8 +260,8 @@ func TestCreateMsgArchive(t *testing.T) {
 
 	// should have one record
 	assert.Equal(t, 1, task.RecordCount)
-	assert.Equal(t, int64(325), task.Size)
-	assert.Equal(t, "1eaa2d7dad57fbb7ba8675565aafd95c", string(task.Hash))
+	assert.Equal(t, int64(329), task.Size)
+	assert.Equal(t, "37f1db0119aea4667702532343fbd309", string(task.Hash))
 	assertArchiveFile(t, task, "messages2.jsonl")
 
 	DeleteArchiveTempFile(task)
@@ -335,12 +335,24 @@ INSERT INTO msgs_msgsegment(channel_id, external_identifier, msg_id, status) VAL
 	require.NoError(t, writer.Flush())
 
 	statuses := []string{}
+	segments := []string{}
 	for line := range bytes.SplitSeq(bytes.TrimSpace(buf.Bytes()), []byte("\n")) {
 		record := map[string]any{}
 		require.NoError(t, json.Unmarshal(line, &record))
 		statuses = append(statuses, record["status"].(string))
+
+		segs, err := json.Marshal(record["segments"])
+		require.NoError(t, err)
+		segments = append(segments, string(segs))
 	}
 	assert.Equal(t, []string{"wired", "failed", "read", "errored", "delivered"}, statuses)
+	assert.Equal(t, []string{
+		`[]`,
+		`[{"external_id":"102a","status":"delivered"},{"external_id":"102b","status":"failed"}]`,
+		`[{"external_id":"103a","status":"read"},{"external_id":"103b","status":"read"}]`,
+		`[{"external_id":"104a","status":"delivered"}]`, // left over from an earlier attempt, until a resend clears them
+		`[]`,
+	}, segments)
 }
 
 func assertArchiveFile(t *testing.T, archive *Archive, truthName string) {
@@ -484,8 +496,8 @@ func TestArchiveOrgMessages(t *testing.T) {
 	assert.Equal(t, 61, len(dailiesCreated))
 	assertArchive(t, dailiesCreated[0], time.Date(2017, 8, 10, 0, 0, 0, 0, time.UTC), DayPeriod, 0, 0, "")
 	assertArchive(t, dailiesCreated[1], time.Date(2017, 8, 11, 0, 0, 0, 0, time.UTC), DayPeriod, 0, 0, "")
-	assertArchive(t, dailiesCreated[2], time.Date(2017, 8, 12, 0, 0, 0, 0, time.UTC), DayPeriod, 3, 624, "ef9089cec9d26fbd3edbff1b5f89e881")
-	assertArchive(t, dailiesCreated[3], time.Date(2017, 8, 13, 0, 0, 0, 0, time.UTC), DayPeriod, 1, 343, "2abb1da349e97af3ed858a94b6343a7d")
+	assertArchive(t, dailiesCreated[2], time.Date(2017, 8, 12, 0, 0, 0, 0, time.UTC), DayPeriod, 3, 671, "6a6d0b9739a784d93477447240cf6782")
+	assertArchive(t, dailiesCreated[3], time.Date(2017, 8, 13, 0, 0, 0, 0, time.UTC), DayPeriod, 1, 346, "e9492f43e23eaaeb09481ab9e12aefb4")
 	assertArchive(t, dailiesCreated[4], time.Date(2017, 8, 14, 0, 0, 0, 0, time.UTC), DayPeriod, 0, 0, "")
 
 	// empty archives should not have location set (not uploaded to S3)
@@ -500,7 +512,7 @@ func TestArchiveOrgMessages(t *testing.T) {
 	assert.Equal(t, 0, len(dailiesFailed))
 
 	assert.Equal(t, 2, len(monthliesCreated))
-	assertArchive(t, monthliesCreated[0], time.Date(2017, 8, 1, 0, 0, 0, 0, time.UTC), MonthPeriod, 4, 667, "847c850010634b23217e227c253c4428")
+	assertArchive(t, monthliesCreated[0], time.Date(2017, 8, 1, 0, 0, 0, 0, time.UTC), MonthPeriod, 4, 715, "8f1b3d2e586fc3c2e30d7ad30983db42")
 	assertArchive(t, monthliesCreated[1], time.Date(2017, 9, 1, 0, 0, 0, 0, time.UTC), MonthPeriod, 0, 0, "")
 
 	// non-empty monthly should have location, empty monthly should not
