@@ -48,7 +48,7 @@ CREATE TABLE channels_channel (
 
 CREATE TABLE contacts_contact (
     id serial primary key,
-    uuid character varying(36) NOT NULL,
+    uuid uuid NOT NULL,
     org_id integer NOT NULL REFERENCES orgs_org(id),
     created_by_id integer,
     created_on timestamp with time zone NOT NULL,
