@@ -99,7 +99,6 @@ CREATE TABLE msgs_broadcast (
     base_language character varying(3) NOT NULL,
     created_on timestamp with time zone NOT NULL,
     schedule_id bigint NULL,
-    is_active boolean NULL,
     deleted_on timestamp with time zone NULL
 );
 
@@ -300,12 +299,12 @@ INSERT INTO flows_flow(id, uuid, org_id, name) VALUES
 (3, '3914b88e-625b-4603-bd9f-9319dc331c6b', 2, 'Flow 3'),
 (4, 'cfa2371d-2f06-481d-84b2-d974f3803bb0', 2, 'Flow 4');
 
-INSERT INTO msgs_broadcast(id, org_id, translations, base_language, created_on, schedule_id, is_active, deleted_on) VALUES
-(1, 2, '{"text": {"eng": "hello", "fre": "bonjour"}}', 'eng', '2017-08-12 22:11:59.890662+02:00', 1, TRUE, NULL),
-(2, 2, '{"text": {"und": "hola"}}', 'und', '2017-08-12 22:11:59.890662+02:00', NULL, TRUE, NULL),
-(3, 2, '{"text": {"und": "not purged"}}', 'und', '2017-08-12 19:11:59.890662+02:00', NULL, TRUE, NULL),
-(4, 2, '{"text": {"und": "new"}}', 'und', '2019-08-12 19:11:59.890662+02:00', NULL, TRUE, NULL),
-(5, 2, '{"text": {"und": "deleted"}}', 'und', '2017-08-12 22:11:59.890662+02:00', NULL, FALSE, '2017-08-13 10:00:00+00:00');
+INSERT INTO msgs_broadcast(id, org_id, translations, base_language, created_on, schedule_id, deleted_on) VALUES
+(1, 2, '{"text": {"eng": "hello", "fre": "bonjour"}}', 'eng', '2017-08-12 22:11:59.890662+02:00', 1, NULL),
+(2, 2, '{"text": {"und": "hola"}}', 'und', '2017-08-12 22:11:59.890662+02:00', NULL, NULL),
+(3, 2, '{"text": {"und": "not purged"}}', 'und', '2017-08-12 19:11:59.890662+02:00', NULL, NULL),
+(4, 2, '{"text": {"und": "new"}}', 'und', '2019-08-12 19:11:59.890662+02:00', NULL, NULL),
+(5, 2, '{"text": {"und": "deleted"}}', 'und', '2017-08-12 22:11:59.890662+02:00', NULL, '2017-08-13 10:00:00+00:00');
 
 INSERT INTO msgs_msg(id, uuid, org_id, broadcast_id, text, created_on, sent_on, modified_on, direction, status, visibility, folder, msg_type, attachments, channel_id, contact_id, contact_urn_id, flow_id, ticket_uuid, msg_count, error_count, next_attempt) VALUES
 (1, '019aa2bc-0ab3-7529-99fc-30002ff4f121', 2, NULL, 'message 1', '2017-08-12 21:11:59.890662+00', '2017-08-12 21:11:59.890662+00', '2017-08-12 21:11:59.890662+00', 'I', 'H', 'V', 'W', 'T', NULL, 2, 6, 7, NULL, NULL, 1, 0, '2017-08-12 21:11:59.890662+00'),
