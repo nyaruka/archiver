@@ -485,7 +485,7 @@ func TestArchiveOrgMessages(t *testing.T) {
 	assert.NoError(t, err)
 	now := time.Date(2018, 1, 8, 12, 30, 0, 0, time.UTC)
 
-	assertCount(t, rt.DB, 4, `SELECT count(*) from msgs_broadcast WHERE org_id = $1`, 2)
+	assertCount(t, rt.DB, 5, `SELECT count(*) from msgs_broadcast WHERE org_id = $1`, 2)
 
 	res, err := archiveTypeForOrg(ctx, rt, now, orgs[1], MessageType)
 	assert.NoError(t, err)
@@ -595,8 +595,10 @@ func TestArchiveOrgMessages(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, 1, count)
 
-	// one broadcast still exists because it has a schedule, the other because it still has msgs, the last because it is new
-	assertCount(t, rt.DB, 3, `SELECT count(*) from msgs_broadcast WHERE org_id = $1`, 2)
+	// one broadcast still exists because it has a schedule, one because it still has msgs, one because it is new, and
+	// the last because it was deleted
+	assertCount(t, rt.DB, 4, `SELECT count(*) from msgs_broadcast WHERE org_id = $1`, 2)
+	assertCount(t, rt.DB, 1, `SELECT count(*) from msgs_broadcast WHERE id = 5`)
 
 	// the segments of deleted messages go with them
 	assertCount(t, rt.DB, 0, `SELECT count(*) from msgs_msgsegment`)
