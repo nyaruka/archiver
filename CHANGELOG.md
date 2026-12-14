@@ -1,3 +1,10 @@
+## v26.3.13 (2026-12-14)
+ * Include segments in archived messages
+ * Use a GitHub App token for CLA signatures
+ * Use deleted_on to find active broadcasts when purging and test that deleted broadcasts aren't purged
+ * Remove contacts_contact.is_active from the test schema
+ * Make contacts_contact.uuid a native uuid column in the test schema
+
 ## v26.3.12 (2026-12-01)
  * Archive a wired message's status as derived from its segments
  * Remove is_active from the test workspaces table
