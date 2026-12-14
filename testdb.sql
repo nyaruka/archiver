@@ -99,7 +99,8 @@ CREATE TABLE msgs_broadcast (
     base_language character varying(3) NOT NULL,
     created_on timestamp with time zone NOT NULL,
     schedule_id bigint NULL,
-    is_active boolean NULL
+    is_active boolean NULL,
+    deleted_on timestamp with time zone NULL
 );
 
 CREATE TABLE msgs_broadcast_contacts (

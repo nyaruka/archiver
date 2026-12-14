@@ -237,7 +237,7 @@ func DeleteArchivedMessages(ctx context.Context, rt *runtime.Runtime, archive *A
 const sqlSelectOldOrgBroadcasts = `
 SELECT id
   FROM msgs_broadcast b
- WHERE b.org_id = $1 AND b.created_on < $2 AND b.schedule_id IS NULL AND b.is_active AND NOT EXISTS (SELECT 1 FROM msgs_msg WHERE broadcast_id = b.id)
+ WHERE b.org_id = $1 AND b.created_on < $2 AND b.schedule_id IS NULL AND b.deleted_on IS NULL AND NOT EXISTS (SELECT 1 FROM msgs_msg WHERE broadcast_id = b.id)
  LIMIT 1000000;`
 
 // DeleteBroadcasts deletes all broadcasts older than the org's retention period which have no associated messages
