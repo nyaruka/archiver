@@ -5,15 +5,15 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     container:
-      image: golang:1.27-trixie
+      image: mirror.gcr.io/library/golang:1.27-trixie
 
     services:
       valkey:
-        image: valkey/valkey:8.1-alpine
+        image: mirror.gcr.io/valkey/valkey:8.1-alpine
         ports:
           - 6379:6379
       postgres:
-        image: postgres:18-alpine
+        image: mirror.gcr.io/library/postgres:18-alpine
         env:
           POSTGRES_DB: archiver_test
           POSTGRES_USER: archiver_test
@@ -22,7 +22,7 @@ jobs:
           - 5432:5432
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
       s3:
-        image: chrislusf/seaweedfs:4.47
+        image: mirror.gcr.io/chrislusf/seaweedfs:4.47
         env:
           AWS_ACCESS_KEY_ID: root
           AWS_SECRET_ACCESS_KEY: tembatemba
