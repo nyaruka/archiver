@@ -11,7 +11,7 @@ require (
 	github.com/gomodule/redigo v1.9.3
 	github.com/lib/pq v1.12.3
 	github.com/nyaruka/ezconf v0.9.0
-	github.com/nyaruka/gocommon v1.102.1
+	github.com/nyaruka/gocommon v1.102.2
 	github.com/nyaruka/null/v3 v3.1.0
 	github.com/nyaruka/vkutil v0.31.0
 	github.com/stretchr/testify v1.12.1
