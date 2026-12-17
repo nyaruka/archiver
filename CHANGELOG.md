@@ -1,3 +1,7 @@
+## v26.3.16 (2026-12-17)
+ * Update gocommon to v1.102.2
+ * Update phonenumbers to v2.1.2
+
 ## v26.3.15 (2026-12-17)
  * Limit the permissions of workflow tokens
  * Update gocommon to v1.102.1
