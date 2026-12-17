@@ -1,3 +1,7 @@
+## v26.3.15 (2026-12-17)
+ * Limit the permissions of workflow tokens
+ * Update gocommon to v1.102.1
+
 ## v26.3.14 (2026-12-17)
  * Remove is_active from msgs_broadcast in the test database
  * Pull CI images through mirror.gcr.io
