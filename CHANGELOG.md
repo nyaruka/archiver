@@ -1,3 +1,8 @@
+## v26.3.14 (2026-12-17)
+ * Remove is_active from msgs_broadcast in the test database
+ * Pull CI images through mirror.gcr.io
+ * Update dependencies
+
 ## v26.3.13 (2026-12-14)
  * Include segments in archived messages
  * Use a GitHub App token for CLA signatures
